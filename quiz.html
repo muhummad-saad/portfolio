@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Islamic Quiz Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .quiz-container {
+      background: #1c1c1c;
+      border-radius: 15px;
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .question {
+      font-size: 24px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      font-size: 16px;
+      background: #444;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .btn:hover {
+      background: #00aaff;
+      transform: scale(1.02);
+    }
+    .btn.correct {
+      background: #28a745;
+    }
+    .btn.wrong {
+      background: #dc3545;
+    }
+    .result {
+      font-size: 26px;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 20px;
+      padding: 20px;
+      background: #222;
+      border-radius: 10px;
+    }
+    .progress {
+      margin-bottom: 20px;
+      font-size: 16px;
+      color: #bbb;
+      text-align: center;
+    }
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background-color: #444;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background-color: #00aaff;
+      width: 0;
+      border-radius: 5px;
+    }
+    #restartBtn {
+      display: none;
+      width: 100%;
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 16px;
+      background: #28a745;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+    }
+    #restartBtn:hover {
+      background: #218838;
+    }
+    .danger {
+      background-color: #dc3545;
+    }
+    #difficulty-screen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+    }
+    .difficulty-btn {
+      padding: 15px;
+      margin: 10px;
+      font-size: 16px;
+      background: #444;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .difficulty-btn:hover {
+      background: #00aaff;
+    }
+    #leaderboard {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #333;
+      border-radius: 10px;
+    }
+    @media (max-width: 600px) {
+      .question {
+        font-size: 20px;
+      }
+      .btn {
+        padding: 12px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Difficulty Selection Screen -->
+  <div id="difficulty-screen">
+    <h2>Select Difficulty</h2>
+    <button class="difficulty-btn" onclick="askName('easy')">Easy</button>
+    <button class="difficulty-btn" onclick="askName('medium')">Medium</button>
+    <button class="difficulty-btn" onclick="askName('hard')">Hard</button>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen" class="quiz-container" style="display: none;">
+    <div class="progress" id="progress">Question 1 of 5</div>
+    <div class="question" id="question">Loading...</div>
+    <button class="btn" id="btn1"></button>
+    <button class="btn" id="btn2"></button>
+    <button class="btn" id="btn3"></button>
+    <button class="btn" id="btn4"></button>
+    <div class="progress-bar-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    <div class="result" id="result"></div>
+    <button id="restartBtn" onclick="restartQuiz()">Restart</button>
+    
+    <!-- Leaderboard -->
+    <div class="leaderboard" id="leaderboard">
+      <h3>🏆 Leaderboard</h3>
+      <div id="leaderboardList"></div>
+      <button id="clearLeaderboard" class="btn" onclick="clearLeaderboard()">Clear Leaderboard</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = {
+      easy: [
+        { question: "What is the first month of the Islamic calendar?", answers: ["Ramadan", "Muharram", "Safar", "Dhul-Hijjah"], correct: 1 },
+        { question: "Who was the last prophet in Islam?", answers: ["Musa (AS)", "Isa (AS)", "Muhammad (SAW)", "Ibrahim (AS)"], correct: 2 },
+        { question: "How many times do Muslims pray each day?", answers: ["3", "5", "7", "6"], correct: 1 },
+        { question: "What is the holy book of Islam?", answers: ["Bible", "Torah", "Quran", "Zabur"], correct: 2 },
+        { question: "What city do Muslims face when praying?", answers: ["Madinah", "Jerusalem", "Makkah", "Cairo"], correct: 2 }
+      ],
+      medium: [
+        { question: "How many Surahs are in the Quran?", answers: ["112", "113", "114", "115"], correct: 2 },
+        { question: "What is the name of Prophet Muhammad's (SAW) father?", answers: ["Abu Talib", "Abdullah", "Abdul Muttalib", "Ali"], correct: 1 },
+        { question: "Which angel brought revelations to the prophets?", answers: ["Jibrael (AS)", "Mikael (AS)", "Israfil (AS)", "Azrael (AS)"], correct: 0 },
+        { question: "Which month do Muslims fast in?", answers: ["Rajab", "Shawwal", "Ramadan", "Dhul Qadah"], correct: 2 },
+        { question: "What is Hajj?", answers: ["A prayer", "A type of food", "A pilgrimage", "A prophet"], correct: 2 }
+      ],
+      hard: [
+        { question: "Who was the first person to accept Islam?", answers: ["Abu Bakr", "Ali (RA)", "Uthman (RA)", "Khadijah (RA)"], correct: 3 },
+        { question: "What was the first battle of Islam?", answers: ["The battle of the Trench", "The battle of Uhud", "The battle of Badr", "The battle of Khaybar"], correct: 2 },
+        { question: "Which Surah is the longest in the Quran?", answers: ["Al-Baqarah", "Al-Imran", "Al-Nisa", "Al-Mulk"], correct: 0 },
+        { question: "Who was the first caliph after Prophet Muhammad (SAW)?", answers: ["Umar (RA)", "Abu Bakr (RA)", "Uthman (RA)", "Ali (RA)"], correct: 1 },
+        { question: "What is the Arabic name for prayer in Islam?", answers: ["Sadaqah", "Zakat", "Salat", "Hajj"], correct: 2 }
+      ]
+    };
+
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedDifficulty = 'easy';
+    let quizQuestions = [];
+    let playerName = "";
+
+    const questionEl = document.getElementById("question");
+    const btns = [btn1, btn2, btn3, btn4];
+    const resultEl = document.getElementById("result");
+    const progressEl = document.getElementById("progress");
+    const progressBar = document.getElementById("progress-bar");
+    const restartBtn = document.getElementById("restartBtn");
+    const difficultyScreen = document.getElementById("difficulty-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const leaderboardList = document.getElementById("leaderboardList");
+
+    function askName(difficulty) {
+      const name = prompt("Enter your name:");
+      if (name && name.trim() !== "") {
+        playerName = name.trim();
+        startQuiz(difficulty);
+      }
+    }
+
+    function startQuiz(difficulty) {
+      selectedDifficulty = difficulty;
+      quizQuestions = questions[difficulty];
+      currentQuestion = 0;
+      score = 0;
+      difficultyScreen.style.display = "none";
+      quizScreen.style.display = "block";
+      resultEl.textContent = "";
+      resultEl.style.display = "none";
+      restartBtn.style.display = "none";
+      btns.forEach(btn => btn.style.display = "block");
+      progressEl.style.display = "block";
+      questionEl.style.display = "block";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizQuestions[currentQuestion];
+      questionEl.textContent = q.question;
+      progressEl.textContent = `Question ${currentQuestion + 1} of ${quizQuestions.length}`;
+      btns.forEach((btn, i) => {
+        btn.textContent = q.answers[i];
+        btn.className = 'btn';
+        btn.disabled = false;
+        btn.onclick = () => checkAnswer(i, btn);
+      });
+      progressBar.style.width = `${((currentQuestion + 1) / quizQuestions.length) * 100}%`;
+    }
+
+    function checkAnswer(selected, btn) {
+      const correct = quizQuestions[currentQuestion].correct;
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        b.classList.add(i === correct ? 'correct' : 'wrong');
+      });
+      if (selected === correct) score++;
+      setTimeout(() => {
+        currentQuestion++;
+        currentQuestion < quizQuestions.length ? loadQuestion() : showResult();
+      }, 1000);
+    }
+
+    function showResult() {
+      resultEl.textContent = `✅ ${playerName}, you scored ${score} out of ${quizQuestions.length}!`;
+      resultEl.style.display = "block";
+      questionEl.style.display = "none";
+      btns.forEach(btn => btn.style.display = "none");
+      progressEl.style.display = "none";
+      restartBtn.style.display = "block";
+      saveToLeaderboard(playerName, score);
+      renderLeaderboard();
+    }
+
+    function saveToLeaderboard(name, score) {
+      let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+      leaderboard.push({ name, score });
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 3);
+      localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+    }
+
+    function renderLeaderboard() {
+      let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+      leaderboardList.innerHTML = "";
+      leaderboard.forEach((entry, i) => {
+        const div = document.createElement("div");
+        div.className = "leaderboard-entry";
+        div.textContent = `#${i + 1}: ${entry.name} - ${entry.score} pts`;
+        leaderboardList.appendChild(div);
+      });
+    }
+
+    function restartQuiz() {
+  // Reset everything and go back to difficulty screen
+  quizScreen.style.display = "none";
+  difficultyScreen.style.display = "block";
+  playerName = "";
+}
+
+
+    function clearLeaderboard() {
+      localStorage.removeItem("leaderboard");
+      renderLeaderboard();
+    }
+
+    // Load leaderboard on page load
+    renderLeaderboard();
+  </script>
+</body>
+</html>
